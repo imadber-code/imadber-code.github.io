@@ -51,3 +51,4 @@ input,select{width:100%;padding:14px 16px;border:2px solid #cfd4e4;border-radius
 .ctl.off::after{content:"";position:absolute;width:36px;height:4px;border-radius:2px;background:#fff;transform:rotate(45deg)}.ctl.end{background:var(--stop);color:#fff}
 #toast{position:fixed;left:50%;top:calc(20px + env(safe-area-inset-top));transform:translate(-50%,-160%);background:#fff;color:var(--ink);padding:14px 22px;border-radius:16px;box-shadow:0 6px 28px #0004;transition:transform .25s;max-width:92vw;z-index:9;visibility:hidden}#toast.on{transform:translate(-50%,0);visibility:visible}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.guide ol{display:grid;gap:18px;padding-left:1.4em}.guide a.btn{text-decoration:none}.guide{user-select:text}

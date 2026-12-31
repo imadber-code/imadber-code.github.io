@@ -1,4 +1,4 @@
-const CACHE = "family-calls-22e6676946";
+const CACHE = "family-calls-eb956e3636";
 const RING_FOR = 40000, RING_EVERY = 3500;
 const FILES = ["./", "app.js", "app.css", "manifest.webmanifest", "icon-192.png"];
 self.addEventListener("install", (e) => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES))); });
