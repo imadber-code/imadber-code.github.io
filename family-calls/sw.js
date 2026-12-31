@@ -1,4 +1,5 @@
-const CACHE = "family-calls-ae3f38b6aa";
+const CACHE = "family-calls-22e6676946";
+const RING_FOR = 40000, RING_EVERY = 3500;
 const FILES = ["./", "app.js", "app.css", "manifest.webmanifest", "icon-192.png"];
 self.addEventListener("install", (e) => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES))); });
 self.addEventListener("activate", (e) => e.waitUntil((async () => {
@@ -20,11 +21,21 @@ self.addEventListener("push", (e) => {
     if (d.type === "cancel") {
       return self.registration.showNotification(`Missed call from ${from}`, { tag: d.callId, icon: "icon-192.png", silent: true, data: {} });
     }
-    await self.registration.showNotification(`${from} is calling`, {
-      tag: d.callId, icon: "icon-192.png", body: "Video call", requireInteraction: !looking, silent: looking,
+    const alert = () => self.registration.showNotification(`${from} is calling`, {
+      tag: d.callId, renotify: !looking, icon: "icon-192.png", body: "Video call", requireInteraction: !looking, silent: looking,
       vibrate: [600, 300, 600, 300, 600], data: d,
       actions: [{ action: "answer", title: "Answer" }, { action: "decline", title: "Not now" }],
     });
+    await alert();
+    if (looking) return;
+    // A page can't play a ringtone while it is closed, so repeat the alert sound until somebody reacts.
+    for (const end = Date.now() + RING_FOR; Date.now() < end;) {
+      await new Promise((r) => setTimeout(r, RING_EVERY));
+      const [n] = await self.registration.getNotifications({ tag: d.callId });
+      if (!n || !n.data?.callId) return; // answered, dismissed or turned into "missed call"
+      await alert();
+    }
+    for (const n of await self.registration.getNotifications({ tag: d.callId })) if (n.data?.callId) n.close();
   })());
 });
 self.addEventListener("notificationclick", (e) => {
